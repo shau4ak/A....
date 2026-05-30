@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Aishi ✨</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/satoshi-font@1.0.2/fonts/css/satoshi.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root { --aurora-1: hsla(333, 70%, 55%, 0.4); --aurora-2: hsla(282, 82%, 54%, 0.3); }
+        body { background-color: #0c0a09; color: #f5f5f5; font-family: 'Satoshi', sans-serif; overflow: hidden; margin: 0; height: 100vh; width: 100vw; }
+        h1, h2 { font-family: 'Playfair Display', serif; background: linear-gradient(to right, #ffafbd, #ffc3a0, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .aurora-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; filter: blur(60px); opacity: 0.8; }
+        .blob { position: absolute; width: 50vw; height: 50vw; border-radius: 50%; animation: move 20s infinite alternate; }
+        @keyframes move { from { transform: translate(-10%, -10%) scale(1); } to { transform: translate(20%, 20%) scale(1.2); } }
+
+        .progress-container { position: fixed; top: 2rem; left: 50%; transform: translateX(-50%); width: 200px; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; z-index: 50; }
+        #progress-bar { width: 14%; height: 100%; background: linear-gradient(to right, #ec4899, #ef4444); transition: width 0.8s ease; border-radius: 10px;}
+
+        /* Centering Fix: Wrapper sets up a perfect flex viewport, removing the absolute offsets */
+        .card-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 10; }
+        .glass-card { background: rgba(15, 12, 12, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 2.5rem; max-width: 500px; width: 90%; display: none; pointer-events: auto; }
+        .step-active { display: block; }
+        
+        .btn-gradient { background: linear-gradient(135deg, #ec4899 0%, #ef4444 100%); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4); cursor: pointer; border: none; color: white; }
+        .btn-gradient:hover { transform: scale(1.05) translateY(-2px); box-shadow: 0 8px 25px rgba(236, 72, 153, 0.6); }
+        
+        .letter-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); padding: 15px; border-radius: 15px; cursor: pointer; transition: 0.3s; }
+        .letter-card:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .pop-bubble { animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; transform: scale(0.5); }
+        @keyframes pop { to { opacity: 1; transform: scale(1); } }
+
+        #chat-container::-webkit-scrollbar { width: 4px; }
+        #chat-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+        #canvas-3d { position: fixed; top: 0; left: 0; z-index: -1; pointer-events: none; }
+        .hidden { display: none; }
+        .opacity-0 { opacity: 0; transform: translateY(10px); }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.image2url.com/r2/default/audio/1777884585050-1284ec93-889b-4c9f-bdaf-54f635fe3af4.mp3" type="audio/mpeg">
+    </audio>
+
+    <canvas id="canvas-3d"></canvas>
+    <div class="aurora-bg">
+        <div class="blob" style="background: var(--aurora-1); top: -10%; left: -10%;"></div>
+        <div class="blob" style="background: var(--aurora-2); bottom: -10%; right: -10%;"></div>
+    </div>
+
+    <div class="progress-container"><div id="progress-bar"></div></div>
+
+    <div class="card-wrapper">
+        <div id="step1" class="glass-card step-active text-center">
+            <div class="text-6xl mb-6">✨</div>
+            <h1 class="text-4xl mb-4">Hey Aishi,</h1>
+            <p class="text-gray-300 mb-8">I built something special for you. It's a little journey through my thoughts. Ready?</p>
+            <button onclick="nextStep(2)" class="btn-gradient px-8 py-3 rounded-full font-bold">START THE JOURNEY</button>
+        </div>
+
+        <div id="step2" class="glass-card text-center">
+            <div class="text-6xl mb-6">🎂</div>
+            <h1 class="text-4xl mb-4">Happy Birthday!</h1>
+            <p class="text-gray-300 mb-8">Today is all about you. May your year be as radiant as your soul is.</p>
+            <button onclick="nextStep(3)" class="btn-gradient px-8 py-3 rounded-full font-bold">NEXT</button>
+        </div>
+
+        <div id="step3" class="glass-card">
+            <h2 class="text-3xl text-center mb-6">Our Little Timeline</h2>
+            <div class="space-y-4 max-h-60 overflow-y-auto pr-2">
+                <div class="border-l-2 border-pink-500 pl-4 py-2">
+                    <p class="text-pink-400 font-bold">The Beginning</p>
+                    <p class="text-sm text-gray-300">When we first started talking and I realized how special you are.</p>
+                </div>
+                <div class="border-l-2 border-pink-500 pl-4 py-2">
+                    <p class="text-pink-400 font-bold">The Laughs</p>
+                    <p class="text-sm text-gray-300">All those inside jokes and pw moments that I cherish.</p>
+                </div>
+                <div class="border-l-2 border-pink-500 pl-4 py-2">
+                    <p class="text-pink-400 font-bold">Today</p>
+                    <p class="text-sm text-gray-300">Standing here, hoping to make this day perfect for you.</p>
+                </div>
+            </div>
+            <button onclick="nextStep(4)" class="btn-gradient w-full mt-6 py-3 rounded-full font-bold">KEEP GOING</button>
+        </div>
+
+        <div id="step4" class="glass-card text-center">
+            <h2 class="text-2xl mb-6">Pick a Message</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="letter-card" onclick="alert('You have a way of making every day feel exciting. Never change.')">
+                    <p>For your Kindness 🌸</p>
+                </div>
+                <div class="letter-card" onclick="alert('Seeing you laugh is the highlight of my day at pw. It’s contagious.')">
+                    <p>For your Laugh 😂</p>
+                </div>
+            </div>
+            <button onclick="nextStep(5)" class="btn-gradient w-full mt-8 py-3 rounded-full font-bold">CONTINUE</button>
+        </div>
+
+        <div id="step5" class="glass-card">
+            <h2 class="text-3xl text-center mb-6">Why You're Amazing</h2>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 col-span-2">
+                    <p class="text-pink-400 font-bold text-sm mb-1">Your Energy</p>
+                    <p class="text-md text-gray-200 font-medium">Hameshaa ITNA FULL kaisee 😭😭</p>
+                </div>
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                    <p class="text-pink-400 font-bold text-sm mb-1">Your Heart</p>
+                    <p class="text-md text-gray-200 font-medium">Pure GOLD😭😭😭</p>
+                </div>
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                    <p class="text-pink-400 font-bold text-sm mb-1">Your Style</p>
+                    <p class="text-md text-gray-200 font-medium">BHAII SAHAB!!🙏</p>
+                </div>
+            </div>
+            <button onclick="nextStep(6)" class="btn-gradient w-full mt-6 py-3 rounded-full font-bold">ALMOST THERE</button>
+        </div>
+
+        <div id="step6" class="glass-card text-center">
+            <h2 class="text-3xl mb-4">A Memory...</h2>
+            <div class="bg-black/40 rounded-2xl p-4 mb-6 border border-white/10 h-64 overflow-y-auto relative" id="chat-container">
+                <div id="chat-thread" class="flex flex-col gap-3 text-left"></div>
+            </div>
+            <button id="mem-next-btn" onclick="nextStep(7)" class="btn-gradient px-8 py-3 rounded-full font-bold hidden">ONE LAST THING</button>
+        </div>
+
+        <div id="step7" class="glass-card text-center">
+            <div id="finale-initial">
+                <h1 class="text-4xl mb-4">Final Wish</h1>
+                <p class="text-gray-300 mb-8">I hope this made you smile. You deserve the world.</p>
+                <button onclick="celebrate()" class="btn-gradient px-8 py-3 rounded-full font-bold">CLICK TO CELEBRATE</button>
+            </div>
+
+            <div id="proposal-section" class="hidden">
+                <h1 id="line1" class="text-3xl mb-4 opacity-0">Wait...</h1>
+                <p id="line2" class="italic mb-2 opacity-0">"I don't just want to be another friend in your circle."</p>
+                <p id="line3" class="text-pink-300 text-sm mb-4 opacity-0">"Because you're the one I've been looking for all along."</p>
+                <h2 id="line4" class="text-2xl mb-8 font-bold text-pink-400 opacity-0">Will you be my Girlfriend?</h2>
+                
+                <div id="proposal-btns" class="flex flex-col items-center gap-4 relative opacity-0">
+                    <button id="yes-btn" onclick="acceptProposal()" class="btn-gradient px-12 py-3 rounded-full font-bold z-10">YES</button>
+                    <button id="no-btn" onmouseover="moveNo()" onclick="rejectProposal()" class="bg-gray-700/50 border border-white/10 px-10 py-2 rounded-full font-bold text-sm text-gray-400">NO</button>
+                </div>
+            </div>
+
+            <div id="success-msg" class="hidden">
+                <h1 class="text-5xl mb-6">💖</h1>
+                <h2 class="text-3xl">Best. Day. Ever.</h2>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let hasEscaped = false;
+        let noClickedOnce = false;
+        const music = document.getElementById('bgMusic');
+
+        music.volume = 0.20;
+
+        const chatMemories = [
+            { side: 'left', text: "bhai mujhe darr lag rha tha" },
+            { side: 'right', text: "kyuuu??" },
+            { side: 'right', text: "msg nhi kr payanaa" },
+            { side: 'right', text: "i am sorryyy😭😭" },
+            { side: 'left', text: "koi baat nhi" },
+            { side: 'right', text: "abse bata kr jaungaa" },
+            { side: 'left', text: "arre woh nhi" },
+            { side: 'left', text: "padhai kar rhe the toh thik hee h" },
+            { side: 'right', text: "how can i ignore u" },
+            { side: 'right', text: "you r so addictiveeee" },
+            { side: 'left', text: "arreee" },
+            { side: 'left', text: "bhai main blush karne lag jaungi class chal rha hhh" },
+            { side: 'right', text: "yrrr" },
+            { side: 'right', text: "love u❤️ soo mucchh" },
+            { side: 'left', text: "Love you tooo😭❤️" },
+            { side: 'left', text: "tum hee toh bole" },
+            { side: 'left', text: "\"Tum hee chhor ke jaogi\"" },
+            { side: 'right', text: "nhi jaogi" },
+            { side: 'right', text: "i trust" },
+            { side: 'left', text: "yayyyyyy❤️" },
+            { side: 'left', text: "aur bataoooo" },
+            { side: 'right', text: "tumahre liye reel dhund raha hun" },
+            { side: 'left', text: "Oooo" },
+            { side: 'right', text: "i love u ❤️" },
+            { side: 'left', text: "i love u tooooo🫣" }
+        ];
+
+        function nextStep(step) {
+            if (step === 2) {
+                music.play().catch(e => console.log("Music blocked"));
+            }
+
+            const currentEl = document.getElementById(`step${currentStep}`);
+            const nextEl = document.getElementById(`step${step}`);
+            
+            // Adjusted GSAP animation targets to keep center positions clean during transition
+            gsap.to(currentEl, { opacity: 0, y: -20, duration: 0.4, onComplete: () => {
+                currentEl.classList.remove('step-active');
+                nextEl.classList.add('step-active');
+                gsap.fromTo(nextEl, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 });
+                if (step === 6) startPopAnimation();
+            }});
+            currentStep = step;
+            document.getElementById('progress-bar').style.width = `${(step / 7) * 100}%`;
+        }
+
+        function startPopAnimation() {
+            const thread = document.getElementById('chat-thread');
+            const container = document.getElementById('chat-container');
+            let i = 0;
+            function addNext() {
+                if (i < chatMemories.length) {
+                    const msg = chatMemories[i];
+                    const bubble = document.createElement('div');
+                    bubble.className = `pop-bubble max-w-[85%] p-3 rounded-2xl text-xs ${
+                        msg.side === 'right' ? 'bg-blue-600 self-end rounded-br-none text-white' : 'bg-white/10 self-start rounded-bl-none text-gray-200'
+                    }`;
+                    bubble.innerText = msg.text;
+                    thread.appendChild(bubble);
+                    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+                    i++;
+                    setTimeout(addNext, 1100); 
+                } else {
+                    document.getElementById('mem-next-btn').classList.remove('hidden');
+                }
+            }
+            addNext();
+        }
+
+        function celebrate() {
+            fadeVolume(0.20, 0.80, 3000, () => {
+                setTimeout(() => {
+                    fadeVolume(0.80, 0.10, 2000);
+                }, 10000);
+            });
+
+            document.getElementById('finale-initial').classList.add('hidden');
+            document.getElementById('proposal-section').classList.remove('hidden');
+            
+            const tl = gsap.timeline();
+            tl.to("#line1", { opacity: 1, y: 0, duration: 1, delay: 0.5 })
+              .to("#line2", { opacity: 1, y: 0, duration: 1.5 }, "+=0.5")
+              .to("#line3", { opacity: 1, y: 0, duration: 1.5 }, "+=0.5")
+              .to("#line4", { opacity: 1, scale: 1.1, duration: 1.2 }, "+=5.0")
+              .to("#proposal-btns", { opacity: 1, duration: 0.8 }, "+=0.5");
+
+            heartsEscaped = true;
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        }
+
+        function fadeVolume(startVol, endVol, duration, callback) {
+            const steps = 50; 
+            const stepTime = duration / steps;
+            const volChange = (endVol - startVol) / steps;
+            let currentStepCount = 0;
+
+            const interval = setInterval(() => {
+                currentStepCount++;
+                music.volume = Math.max(0, Math.min(1, startVol + (volChange * currentStepCount)));
+
+                if (currentStepCount >= steps) {
+                    clearInterval(interval);
+                    if (callback) callback();
+                }
+            }, stepTime);
+        }
+
+        function moveNo() {
+            if (!hasEscaped && !noClickedOnce) {
+                gsap.to("#no-btn", { y: 70, x: 25, duration: 0.4, ease: "back.out(1.7)" });
+                hasEscaped = true;
+            }
+        }
+
+        function rejectProposal() {
+            noClickedOnce = true;
+            const question = document.getElementById('line4');
+            question.innerText = "Wait, are you sure? 💔";
+            gsap.to("#yes-btn", { scale: 1.4, duration: 0.5, repeat: -1, yoyo: true });
+            gsap.to("#no-btn", { x: 0, y: 20, scale: 0.8, opacity: 0.4 });
+        }
+
+        function acceptProposal() {
+            fadeVolume(music.volume, 0.80, 2000);
+            
+            document.getElementById('proposal-section').classList.add('hidden');
+            document.getElementById('success-msg').classList.remove('hidden');
+            confetti({ particleCount: 300, spread: 150 });
+        }
+
+        // --- 3D Hearts ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas-3d'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const hearts = [];
+        const heartShape = new THREE.Shape();
+        heartShape.moveTo(0,0); heartShape.bezierCurveTo(0,0,-5,5,-5,10); heartShape.bezierCurveTo(-5,15,5,20,10,15); heartShape.bezierCurveTo(15,20,25,15,25,10); heartShape.bezierCurveTo(25,5,20,0,20,0); heartShape.bezierCurveTo(15,-5,5,-5,0,0);
+        const geometry = new THREE.ExtrudeGeometry(heartShape, { depth: 2, bevelEnabled: true });
+        const material = new THREE.MeshPhongMaterial({ color: 0xff2d55 });
+
+        for (let i = 0; i < 15; i++) {
+            const heart = new THREE.Mesh(geometry, material);
+            heart.position.set(Math.random() * 100 - 50, Math.random() * 100 - 50, Math.random() * -50);
+            heart.scale.set(0.2, 0.2, 0.2);
+            scene.add(heart);
+            hearts.push({ mesh: heart, phase: Math.random() * 6 });
+        }
+        scene.add(new THREE.DirectionalLight(0xffffff, 1), new THREE.AmbientLight(0x404040));
+        camera.position.z = 40;
+
+        let heartsEscaped = false;
+        function animate() {
+            requestAnimationFrame(animate);
+            hearts.forEach(h => {
+                h.mesh.rotation.y += 0.01;
+                if (heartsEscaped) h.mesh.position.y += 0.8;
+                else h.mesh.position.y += Math.sin(Date.now() * 0.001 + h.phase) * 0.02;
+            });
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>
